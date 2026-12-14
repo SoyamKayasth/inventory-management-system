@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head th:replace="~{fragments/layout :: head}">
+  </head>
+  <body class="signin">
+    <main>
+      <strong>▦ IPMS</strong>
+      <h1>Sign in</h1>
+      <p>Inventory and production management</p>
+      <p role="alert" th:if="${param.error}">Sign-in failed. Check your details or try again in a minute.</p>
+      <form method="post" th:action="@{/login}">
+        <label>Username<input name="username" autocomplete="username" required>
+        </label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button>Sign in</button>
+      </form>
+    </main>
+  </body>
+</html>

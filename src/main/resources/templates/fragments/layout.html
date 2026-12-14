@@ -1,0 +1,48 @@
+<head th:fragment="head">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPMS · Operations</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<aside th:fragment="sidebar">
+  <strong>
+    <span class="markicon">▦</span> <span th:text="${business}">
+  </span>
+</strong>
+<nav>
+  <a href="/dashboard" th:classappend="${path=='dashboard' ? 'current' : ''}">Dashboard</a>
+  <a href="/products" th:classappend="${path=='products' ? 'current' : ''}">Products</a>
+  <a href="/categories" th:classappend="${path=='categories' ? 'current' : ''}">Categories</a>
+  <a href="/production" th:classappend="${path=='production' ? 'current' : ''}">Production</a>
+  <a href="/inventory" th:classappend="${path=='inventory' ? 'current' : ''}">Inventory</a>
+  <a href="/inventory/movements" th:classappend="${path=='inventory/movements' ? 'current' : ''}">Stock movements</a>
+  <a href="/sales" th:classappend="${path=='sales' ? 'current' : ''}">Sales</a>
+  <a href="/returns" th:classappend="${path=='returns' ? 'current' : ''}">Returns</a>
+  <a href="/damages" th:classappend="${path=='damages' ? 'current' : ''}">Damaged stock</a>
+  <a href="/customers" th:classappend="${path=='customers' ? 'current' : ''}">Customers</a>
+  <a href="/expenses" th:if="${admin}" th:classappend="${path=='expenses' ? 'current' : ''}">Expenses</a>
+  <a href="/reports" th:classappend="${path=='reports' ? 'current' : ''}">Reports</a>
+  <a href="/users" th:if="${admin}" th:classappend="${path=='users' ? 'current' : ''}">Users</a>
+  <a href="/audit" th:if="${admin}" th:classappend="${path=='audit' ? 'current' : ''}">Audit logs</a>
+  <a href="/settings" th:if="${admin}" th:classappend="${path=='settings' ? 'current' : ''}">Settings</a>
+</nav>
+</aside>
+<header th:fragment="header">
+  <button type="button" id="menu" aria-label="Toggle navigation">☰</button>
+  <a href="/dashboard">Workspace</a> / <a th:href="@{|/${group}|}" th:text="${group}" th:unless="${group=='account'}">
+</a>
+<a href="/account/password" class="ms-auto">Change password</a>
+<form th:action="@{/logout}" method="post">
+  <button>Sign out</button>
+</form>
+</header>
+<div th:fragment="messages" role="status">
+  <p class="alert alert-success" th:if="${message}" th:text="${message}">
+  </p>
+</div>
+<footer th:fragment="footer">IPMS · Whole units · INR</footer>
+<nav th:fragment="pagination" class="pages">
+  <button id="prev" th:if="${filters['page'] != null and filters['page'] != '0'}">Previous</button>
+  <button id="next" th:if="${data['hasNext'] == true}">Next page</button>
+</nav>

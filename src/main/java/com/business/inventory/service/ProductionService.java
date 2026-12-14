@@ -42,11 +42,11 @@ class ProductionService {
             case "production/start" -> {
                 require(status.equals("PLANNED"),"Batch already started");
                 stock.product(product,true);
-                db.sql.update("update production_batches set production_status='IN_PROGRESS',start_date=?,updated_at=now() where id=?",today,id);
+                db.sql().update("update production_batches set production_status='IN_PROGRESS',start_date=?,updated_at=now() where id=?",today,id);
             }
             case "production/cancel" -> {
                 Actor.restrict();
-                db.sql.update("""
+                db.sql().update("""
                     update production_batches set production_status='CANCELLED',reason=?,cancelled_quantity=?,
                     completion_date=?,updated_at=now() where id=?
                     """,need(c.reason()),left,today,id);
@@ -62,7 +62,7 @@ class ProductionService {
                     values(?,?,?,?,?)
                     """,id,c.requestId(),good,bad,actor);
                 if(good>0)stock.move(product,PRODUCTION_IN,good,"ENTRY",entry,null,actor);
-                db.sql.update("""
+                db.sql().update("""
                     update production_batches set completed_quantity=completed_quantity+?,rejected_quantity=rejected_quantity+?,
                     production_status=?,completion_date=?,total_cost=coalesce(?,total_cost),updated_at=now() where id=?
                     """,good,bad,left==processed?"COMPLETED":"PARTIALLY_COMPLETED",left==processed?today:null,c.totalCost(),id);

@@ -12,7 +12,7 @@ import java.util.Map;
 public class InventoryService {
     private final Database db;
     public InventoryService(Database db){this.db=db;}
-    void initialize(long product){db.sql.update("insert into inventory(product_id) values(?)",product);}
+    void initialize(long product){db.sql().update("insert into inventory(product_id) values(?)",product);}
     Map<String,Object> product(long id,boolean active){
         var row=db.one("select * from products where id=? for update",id);
         require(!active||Boolean.TRUE.equals(row.get("active")),"Inactive product");
@@ -29,8 +29,8 @@ public class InventoryService {
             default -> qty;
         };
         require(after>=0&&after<=Integer.MAX_VALUE,"Insufficient stock or stock limit exceeded");
-        db.sql.update("update inventory set available_quantity=?,version=version+1,last_updated=clock_timestamp() where product_id=?",after,product);
-        db.sql.update("""
+        db.sql().update("update inventory set available_quantity=?,version=version+1,last_updated=clock_timestamp() where product_id=?",after,product);
+        db.sql().update("""
             insert into stock_movements(product_id,movement_type,quantity,stock_before,stock_after,reference_type,reference_id,remarks,performed_by)
             values(?,?,?,?,?,?,?,?,?)
             """,product,type.name(),qty,before,after,source,reference,reason,actor);

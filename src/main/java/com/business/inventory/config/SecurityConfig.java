@@ -52,10 +52,12 @@ public class SecurityConfig {
         if(failed&&times.size()<8)times.add(now);
         return times.size()>=8;
     }
-    private static void error(HttpServletResponse res,int status)throws IOException{
+    private static void error(HttpServletRequest req,HttpServletResponse res,int status)throws IOException{
         res.setStatus(status);
         res.setContentType("application/json");
-        res.getWriter().write("{\"status\":"+status+",\"code\":\"ACCESS_DENIED\",\"message\":\"Access denied\"}");
+        res.getWriter().write(new tools.jackson.databind.ObjectMapper().writeValueAsString(Map.of(
+            "status",status,"code","ACCESS_DENIED","message","Access denied","path",req.getRequestURI(),
+            "correlationId",UUID.randomUUID().toString())));
     }
     @Bean SecurityFilterChain chain(HttpSecurity http,Accounts accounts)throws Exception{
         http.addFilterBefore(new OncePerRequestFilter(){
@@ -66,22 +68,22 @@ public class SecurityConfig {
                     SecurityContextHolder.clearContext();
                     if(req.getSession(false)!=null)req.getSession().invalidate();
                 }
-                if(req.getServletPath().equals("/login")&&req.getMethod().equals("POST")&&limited(req.getRemoteAddr(),false)){
+                if(req.getRequestURI().equals("/login")&&req.getMethod().equals("POST")&&limited(req.getRemoteAddr(),false)){
                     res.sendRedirect("/login?error");return;
                 }
                 chain.doFilter(req,res);
             }
         },UsernamePasswordAuthenticationFilter.class);
-        return http.authorizeHttpRequests(r->r.requestMatchers("/login","/css/**","/error","/webjars/**").permitAll()
+        return http.authorizeHttpRequests(r->r.requestMatchers("/login","/api/csrf","/css/**","/error","/webjars/**").permitAll()
             .requestMatchers("/users/**","/expenses/**","/audit/**","/settings/**","/api/users/**","/api/expenses/**","/api/audit/**","/api/settings/**","/api/reports/profit","/api/reports/expenses","/products/add","/products/*/edit","/inventory/adjustments").hasRole("ADMIN")
             .anyRequest().authenticated())
             .formLogin(f->f.loginPage("/login").defaultSuccessUrl("/dashboard",true)
                 .failureHandler((q,s,e)->{limited(q.getRemoteAddr(),true);s.sendRedirect("/login?error");}))
             .logout(l->l.logoutSuccessUrl("/login"))
             .exceptionHandling(e->e.authenticationEntryPoint((q,s,x)->{
-                if(q.getRequestURI().startsWith("/api/"))error(s,401);else s.sendRedirect("/login");
+                if(q.getRequestURI().startsWith("/api/"))error(q,s,401);else s.sendRedirect("/login");
             }).accessDeniedHandler((q,s,x)->{
-                if(q.getRequestURI().startsWith("/api/"))error(s,403);else s.sendError(403);
+                if(q.getRequestURI().startsWith("/api/"))error(q,s,403);else s.sendError(403);
             })).build();
     }
 }

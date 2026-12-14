@@ -1,0 +1,258 @@
+<section th:fragment="forms">
+  <form method="post" th:action="@{|/categories|}" th:if="${path=='categories' and admin}">
+    <input type="hidden" name="requestId" th:value="${@keys.next()}">
+    <label>Name<input name="name" type="text" required th:value="${data['name']}">
+    </label>
+    <label>Description<input name="description" type="text" th:value="${data['description']}">
+    </label>
+    <label>Active<select name="active">
+      <option th:selected="${#strings.toString(data['active']) == 'true'}" value="true">True</option>
+      <option th:selected="${#strings.toString(data['active']) == 'false'}" value="false">False</option>
+    </select>
+  </label>
+  <button>Add category</button>
+</form>
+<form method="post" th:action="@{|/categories/${id}/edit|}" th:if="${path=='categories/edit' and admin}">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Name<input name="name" type="text" required th:value="${data['name']}">
+  </label>
+  <label>Description<input name="description" type="text" th:value="${data['description']}">
+  </label>
+  <label>Active<select name="active">
+    <option th:selected="${#strings.toString(data['active']) == 'true'}" value="true">True</option>
+    <option th:selected="${#strings.toString(data['active']) == 'false'}" value="false">False</option>
+  </select>
+</label>
+<button>Save changes</button>
+</form>
+<form method="post" th:action="@{|/customers|}" th:if="${path=='customers'}">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Name<input name="name" type="text" required th:value="${data['name']}">
+  </label>
+  <label>Phone<input name="phone" type="text" th:value="${data['phone']}">
+  </label>
+  <label>Email<input name="email" type="email" th:value="${data['email']}">
+  </label>
+  <label>Address<input name="address" type="text" th:value="${data['address']}">
+  </label>
+  <label>Active<select name="active">
+    <option th:selected="${#strings.toString(data['active']) == 'true'}" value="true">True</option>
+    <option th:selected="${#strings.toString(data['active']) == 'false'}" value="false">False</option>
+  </select>
+</label>
+<button>Add customer</button>
+</form>
+<form method="post" th:action="@{|/customers/${id}/edit|}" th:if="${path=='customers/edit'}">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Name<input name="name" type="text" required th:value="${data['name']}">
+  </label>
+  <label>Phone<input name="phone" type="text" th:value="${data['phone']}">
+  </label>
+  <label>Email<input name="email" type="email" th:value="${data['email']}">
+  </label>
+  <label>Address<input name="address" type="text" th:value="${data['address']}">
+  </label>
+  <label>Active<select name="active">
+    <option th:selected="${#strings.toString(data['active']) == 'true'}" value="true">True</option>
+    <option th:selected="${#strings.toString(data['active']) == 'false'}" value="false">False</option>
+  </select>
+</label>
+<button>Save changes</button>
+</form>
+<form method="post" th:action="@{|/products|}" th:if="${path=='products/add' and admin}">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Name<input name="name" type="text" required th:value="${data['name']}">
+  </label>
+  <label>Sku<input name="sku" type="text" required th:value="${data['sku']}">
+  </label>
+  <label>Category<input type="search" class="lookup" placeholder="Find by name or ID" data-source="categories">
+    <select name="categoryId" required th:attr="data-value=${data['category_id']}">
+      <option value="">Choose…</option>
+    </select>
+  </label>
+  <label>Unit<input name="unit" type="text" required th:value="${data['unit']}">
+  </label>
+  <label>Description<input name="description" type="text" th:value="${data['description']}">
+  </label>
+  <label>Manufacturing Cost<input name="manufacturingCost" type="number" min="0" step="0.01" th:value="${data['manufacturing_cost']}">
+  </label>
+  <label>Selling Price<input name="sellingPrice" type="number" required min="0" step="0.01" th:value="${data['selling_price']}">
+  </label>
+  <label>Minimum Stock<input name="minimumStock" type="number" required min="0" step="1" th:value="${data['minimum_stock']}">
+  </label>
+  <label>Active<select name="active">
+    <option th:selected="${#strings.toString(data['active']) == 'true'}" value="true">True</option>
+    <option th:selected="${#strings.toString(data['active']) == 'false'}" value="false">False</option>
+  </select>
+</label>
+<button>Save product</button>
+</form>
+<form method="post" th:action="@{|/products/${id}/edit|}" th:if="${path=='products/edit' and admin}">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Name<input name="name" type="text" required th:value="${data['name']}">
+  </label>
+  <label>Sku<input name="sku" type="text" required th:value="${data['sku']}">
+  </label>
+  <label>Category<input type="search" class="lookup" placeholder="Find by name or ID" data-source="categories">
+    <select name="categoryId" required th:attr="data-value=${data['category_id']}">
+      <option value="">Choose…</option>
+    </select>
+  </label>
+  <label>Unit<input name="unit" type="text" required th:value="${data['unit']}">
+  </label>
+  <label>Description<input name="description" type="text" th:value="${data['description']}">
+  </label>
+  <label>Manufacturing Cost<input name="manufacturingCost" type="number" min="0" step="0.01" th:value="${data['manufacturing_cost']}">
+  </label>
+  <label>Selling Price<input name="sellingPrice" type="number" required min="0" step="0.01" th:value="${data['selling_price']}">
+  </label>
+  <label>Minimum Stock<input name="minimumStock" type="number" required min="0" step="1" th:value="${data['minimum_stock']}">
+  </label>
+  <label>Active<select name="active">
+    <option th:selected="${#strings.toString(data['active']) == 'true'}" value="true">True</option>
+    <option th:selected="${#strings.toString(data['active']) == 'false'}" value="false">False</option>
+  </select>
+</label>
+<button>Save product</button>
+</form>
+<form method="post" th:action="@{|/production|}" th:if="${path=='production/create'}">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Product<input type="search" class="lookup" placeholder="Find by name or ID" data-source="products">
+    <select name="productId" required>
+      <option value="">Choose…</option>
+    </select>
+  </label>
+  <label>Planned Quantity<input name="plannedQuantity" type="number" required min="1" step="1" >
+  </label>
+  <label>Scheduled Date<input name="scheduledDate" type="date" >
+  </label>
+  <div th:if="${admin}">
+    <label>Total Cost<input name="totalCost" type="number" min="0" step="0.01" >
+    </label>
+  </div>
+  <label>Start now<select name="start">
+    <option  value="false">False</option>
+    <option  value="true">True</option>
+  </select>
+</label>
+<button>Create batch</button>
+</form>
+<form method="post" th:action="@{|/sales|}" th:if="${path=='sales/create'}">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Customer · blank for walk-in<input type="search" class="lookup" placeholder="Find by name or ID" data-source="customers">
+    <select name="customerId" >
+      <option value="">None</option>
+    </select>
+  </label>
+  <div id="lines">
+    <div class="line">
+      <label>Product · available units · INR<input type="search" class="lookup" placeholder="Find by name or ID" data-source="products">
+        <select name="lineProduct" required>
+          <option value="">Choose…</option>
+        </select>
+      </label>
+      <label>Quantity<input name="lineQuantity" type="number" required min="1" step="1" th:value="${1}">
+      </label>
+      <button type="button" class="remove">Remove</button>
+    </div>
+  </div>
+  <button type="button" id="add">Add line</button>
+  <label>Discount<input name="discount" type="number" required min="0" step="0.01" th:value="${0}">
+  </label>
+  <output id="estimate" aria-live="polite">
+  </output>
+  <button>Save draft</button>
+</form>
+<form method="post" th:action="@{|/inventory/opening-stock|}" th:if="${path=='inventory/adjustments' and admin}" data-confirm="true">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Product<input type="search" class="lookup" placeholder="Find by name or ID" data-source="products">
+    <select name="productId" required>
+      <option value="">Choose…</option>
+    </select>
+  </label>
+  <label>Quantity<input name="quantity" type="number" required min="1" step="1" >
+  </label>
+  <label>Reason<input name="reason" type="text" required >
+  </label>
+  <button>Post opening stock</button>
+</form>
+<form method="post" th:action="@{|/inventory/adjustments|}" th:if="${path=='inventory/adjustments' and admin}" data-confirm="true">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Product<input type="search" class="lookup" placeholder="Find by name or ID" data-source="products">
+    <select name="productId" required>
+      <option value="">Choose…</option>
+    </select>
+  </label>
+  <label>Direction<select name="direction">
+    <option  value="IN">IN</option>
+    <option  value="OUT">OUT</option>
+  </select>
+</label>
+<label>Quantity<input name="quantity" type="number" required min="1" step="1" >
+</label>
+<label>Reason<input name="reason" type="text" required >
+</label>
+<button>Post adjustment</button>
+</form>
+<form method="post" th:action="@{|/damages|}" th:if="${path=='damages'}" data-confirm="true">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Product<input type="search" class="lookup" placeholder="Find by name or ID" data-source="products">
+    <select name="productId" required>
+      <option value="">Choose…</option>
+    </select>
+  </label>
+  <label>Quantity<input name="quantity" type="number" required min="1" step="1" >
+  </label>
+  <label>Reason<input name="reason" type="text" required >
+  </label>
+  <button>Record damage</button>
+</form>
+<form method="post" th:action="@{|/users|}" th:if="${path=='users' and admin}">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Username<input name="username" type="text" required >
+  </label>
+  <label>Name<input name="name" type="text" required th:value="${data['name']}">
+  </label>
+  <small>Use 12–72 bytes including uppercase, lowercase and a digit.</small>
+  <label>Password<input name="password" type="password" autocomplete="new-password" minlength="12" required>
+  </label>
+  <button>Add employee</button>
+</form>
+<form method="post" th:action="@{|/account/password|}" th:if="${path=='account/password'}" data-confirm="true">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Current Password<input name="currentPassword" type="password" autocomplete="current-password" required >
+  </label>
+  <small>Use 12–72 bytes including uppercase, lowercase and a digit.</small>
+  <label>Password<input name="password" type="password" autocomplete="new-password" minlength="12" required>
+  </label>
+  <button>Change password</button>
+</form>
+<form method="post" th:action="@{|/settings|}" th:if="${path=='settings' and admin}">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Business name<input name="name" type="text" required th:value="${business}">
+  </label>
+  <button>Save</button>
+</form>
+<form method="post" th:action="@{|/expenses|}" th:if="${path=='expenses' and admin}" data-confirm="true">
+  <input type="hidden" name="requestId" th:value="${@keys.next()}">
+  <label>Category<input name="category" type="text" required >
+  </label>
+  <label>Amount<input name="amount" type="number" required min="0" step="0.01" >
+  </label>
+  <label>Expense Date<input name="expenseDate" type="date" required >
+  </label>
+  <label>Description<input name="description" type="text" required >
+  </label>
+  <label>Related batch<input type="search" class="lookup" placeholder="Find by name or ID" data-source="production">
+    <select name="productionBatchId" >
+      <option value="">None</option>
+    </select>
+  </label>
+  <label>Cost Treatment<select name="costTreatment">
+    <option  value="OPERATING">OPERATING</option>
+    <option  value="IN_COGS">IN COGS</option>
+  </select>
+</label>
+<button>Record expense</button>
+</form>
+</section>

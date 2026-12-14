@@ -1,0 +1,7 @@
+# Deployment
+
+Use a private host and a dedicated PostgreSQL database. Keep secrets in protected environment configuration. Build with the wrapper and run the packaged JAR as a non-administrator with SPRING_PROFILES_ACTIVE=prod and the variables in the README. Remove bootstrap values after initialization. Require TLS at a trusted reverse proxy, restrict direct access to the application port and serve only HTTPS. Forwarded headers are unnecessary for a simple same-origin root deployment. Restrict proxy headers at the network boundary. Secure session cookies require HTTPS. Sessions expire after 30 idle minutes.
+
+The local database owner can migrate a fresh database. In production use a separate migration owner and a runtime role with schema usage, table SELECT, appropriate INSERT and UPDATE and sequence usage only. Provision migrated schema and grants before switching to a runtime role. Supply SPRING_FLYWAY_USER and SPRING_FLYWAY_PASSWORD privately for migration privileges or run migrations separately and disable application Flyway only after applying them. Hibernate validates the schema. Grant no DELETE or TRUNCATE to the runtime account. Never use flyway clean on business data.
+
+Package Bootstrap 5.3.3 and Chart.js 4.4.7 from Maven WebJars, both MIT licensed. Assets are served from the JAR. No runtime CDN or Node installation is required. Keep the bundled license files. Verify local login, roles, stock reconciliation, backups, time zone and HTTPS before rollout. Monitor failed logins and disk capacity. Test upgrades on a restored copy first.

@@ -1,0 +1,843 @@
+{
+  "info": {
+    "name": "IPMS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get login token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set('csrf', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/login",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "{{username}}"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Refresh CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set('csrf', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/products",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "GET /api/products/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products/{{id}}"
+      }
+    },
+    {
+      "name": "POST /api/products",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/products",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"name\": \"Carton\",\n  \"sku\": \"BX-1\",\n  \"categoryId\": 1,\n  \"sellingPrice\": 50,\n  \"manufacturingCost\": 35,\n  \"minimumStock\": 5,\n  \"unit\": \"pcs\",\n  \"active\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "PUT /api/products/{id}",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/products/{{id}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"name\": \"Carton\",\n  \"sku\": \"BX-1\",\n  \"categoryId\": 1,\n  \"sellingPrice\": 50,\n  \"manufacturingCost\": 35,\n  \"minimumStock\": 5,\n  \"unit\": \"pcs\",\n  \"active\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/products/{id}/status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/products/{{id}}/status",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"active\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/categories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/categories"
+      }
+    },
+    {
+      "name": "POST /api/categories",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/categories",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"name\": \"Packaging\",\n  \"active\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "PUT /api/categories/{id}",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/categories/{{id}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"name\": \"Packaging\",\n  \"active\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/production",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/production"
+      }
+    },
+    {
+      "name": "GET /api/production/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/production/{{id}}"
+      }
+    },
+    {
+      "name": "POST /api/production",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/production",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"productId\": 1,\n  \"plannedQuantity\": 100\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/production/{id}/start",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/production/{{id}}/start",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /api/production/{id}/entries",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/production/{{id}}/entries",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"acceptedQuantity\": 60,\n  \"rejectedQuantity\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/production/{id}/cancel",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/production/{{id}}/cancel",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"reason\": \"Entered incorrectly\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/inventory",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/inventory"
+      }
+    },
+    {
+      "name": "GET /api/inventory/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/inventory/{{id}}"
+      }
+    },
+    {
+      "name": "GET /api/inventory/low-stock",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/inventory/low-stock"
+      }
+    },
+    {
+      "name": "GET /api/inventory/out-of-stock",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/inventory/out-of-stock"
+      }
+    },
+    {
+      "name": "GET /api/inventory/movements",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/inventory/movements"
+      }
+    },
+    {
+      "name": "POST /api/inventory/opening-stock",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/inventory/opening-stock",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"productId\": 1,\n  \"quantity\": 50,\n  \"reason\": \"First count\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /api/inventory/adjustments",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/inventory/adjustments",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"productId\": 1,\n  \"quantity\": 1,\n  \"direction\": \"IN\",\n  \"reason\": \"Recount\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/sales",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sales"
+      }
+    },
+    {
+      "name": "GET /api/sales/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sales/{{id}}"
+      }
+    },
+    {
+      "name": "POST /api/sales",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/sales",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 2\n    }\n  ],\n  \"discount\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /api/sales/{id}/confirm",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/sales/{{id}}/confirm",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /api/sales/{id}/cancel",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/sales/{{id}}/cancel",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"reason\": \"Entered incorrectly\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /api/sales/{id}/payments",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/sales/{{id}}/payments",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"method\": \"UPI\",\n  \"kind\": \"RECEIPT\",\n  \"amount\": 20\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/returns",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/returns"
+      }
+    },
+    {
+      "name": "POST /api/returns",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/returns",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"saleId\": 1,\n  \"saleItemId\": 1,\n  \"quantity\": 1,\n  \"condition\": \"RESELLABLE\",\n  \"reason\": \"Size\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/returns/{id}/approve",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/returns/{{id}}/approve",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/returns/{id}/reject",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/returns/{{id}}/reject",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/damages",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/damages"
+      }
+    },
+    {
+      "name": "POST /api/damages",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/damages",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"productId\": 1,\n  \"quantity\": 1,\n  \"reason\": \"Broken\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/customers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers"
+      }
+    },
+    {
+      "name": "POST /api/customers",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/customers",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"name\": \"Buyer\",\n  \"active\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "PUT /api/customers/{id}",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/customers/{{id}}",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"name\": \"Buyer\",\n  \"active\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/expenses",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/expenses"
+      }
+    },
+    {
+      "name": "POST /api/expenses",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/expenses",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"amount\": 500,\n  \"category\": \"Rent\",\n  \"expenseDate\": \"2026-12-01\",\n  \"description\": \"Office\",\n  \"costTreatment\": \"OPERATING\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/dashboard",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/dashboard"
+      }
+    },
+    {
+      "name": "GET /api/reports/production",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/production"
+      }
+    },
+    {
+      "name": "GET /api/reports/sales",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/sales"
+      }
+    },
+    {
+      "name": "GET /api/reports/inventory",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/inventory"
+      }
+    },
+    {
+      "name": "GET /api/reports/expenses",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/expenses"
+      }
+    },
+    {
+      "name": "GET /api/reports/profit",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/profit"
+      }
+    },
+    {
+      "name": "GET /api/users",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "POST /api/users",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"name\": \"Employee\",\n  \"username\": \"{{employee}}\",\n  \"password\": \"{{newPassword}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /api/users/{id}/status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/{{id}}/status",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"active\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /api/users/{id}/reset",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/users/{{id}}/reset",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"password\": \"{{newPassword}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /api/account/password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/account/password",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"password\": \"{{newPassword}}\",\n  \"currentPassword\": \"{{password}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /api/audit",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/audit"
+      }
+    },
+    {
+      "name": "GET /api/settings",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/settings"
+      }
+    },
+    {
+      "name": "POST /api/settings",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/settings",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"name\": \"Workshop\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /api/expenses/{id}/void",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/expenses/{{id}}/void",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"reason\": \"Duplicate\"\n}"
+        }
+      }
+    }
+  ]
+}

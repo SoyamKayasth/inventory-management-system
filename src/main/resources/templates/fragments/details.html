@@ -1,0 +1,165 @@
+<section th:fragment="details">
+  <h2 th:if="${path=='sales/receipt'}">[[${business}]] · Internal sales receipt · INR</h2>
+  <dl class="stats">
+    <th:block th:each="entry : ${data}">
+      <div th:unless="${entry.key=='items' or entry.key=='entries' or entry.key=='payments' or entry.key=='movements' or entry.key=='hasNext'}">
+        <dt th:text="${#strings.replace(entry.key,'_',' ')}">
+        </dt>
+        <dd th:text="${entry.value}">
+        </dd>
+      </div>
+    </th:block>
+  </dl>
+  <section th:if="${group=='inventory'}">
+    <h2>Stock movements</h2>
+    <section class="tablebox">
+      <p th:if="${#lists.isEmpty(data.movements)}">No records found</p>
+      <table th:if="${!#lists.isEmpty(data.movements)}">
+        <thead>
+          <tr>
+            <th th:each="col : ${data.movements[0].keySet()}" th:text="${#strings.replace(col,'_',' ')}">
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${data.movements}">
+            <td th:each="cell : ${row}" th:classappend="${cell.key == 'status' ? 'badge-cell' : ''}" th:text="${cell.value != null ? cell.value : '—'}">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </section>
+  <section th:if="${group=='production'}">
+    <progress th:max="${data.planned_quantity}" th:value="${data.completed_quantity + data.rejected_quantity}">
+    </progress>
+    <form method="post" th:action="@{|/production/${id}/start|}" th:if="${data.status=='PLANNED'}">
+      <input type="hidden" name="requestId" th:value="${@keys.next()}">
+      <button>Start batch</button>
+    </form>
+    <form method="post" th:action="@{|/production/${id}/entries|}" th:if="${data.status=='IN_PROGRESS' or data.status=='PARTIALLY_COMPLETED'}" data-confirm="true">
+      <input type="hidden" name="requestId" th:value="${@keys.next()}">
+      <label>Accepted Quantity<input name="acceptedQuantity" type="number" required min="0" step="1" th:value="${0}">
+      </label>
+      <label>Rejected Quantity<input name="rejectedQuantity" type="number" required min="0" step="1" th:value="${0}">
+      </label>
+      <div th:if="${admin}">
+        <label>Actual batch cost<input name="totalCost" type="number" min="0" step="0.01" >
+        </label>
+      </div>
+      <button>Record output</button>
+    </form>
+    <form method="post" th:action="@{|/production/${id}/cancel|}" th:if="${admin and data.remaining>0}" data-confirm="true">
+      <input type="hidden" name="requestId" th:value="${@keys.next()}">
+      <label>Reason<input name="reason" type="text" required >
+      </label>
+      <button>Cancel remainder</button>
+    </form>
+    <h2>Output history</h2>
+    <section class="tablebox">
+      <p th:if="${#lists.isEmpty(data.entries)}">No records found</p>
+      <table th:if="${!#lists.isEmpty(data.entries)}">
+        <thead>
+          <tr>
+            <th th:each="col : ${data.entries[0].keySet()}" th:text="${#strings.replace(col,'_',' ')}">
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${data.entries}">
+            <td th:each="cell : ${row}" th:classappend="${cell.key == 'status' ? 'badge-cell' : ''}" th:text="${cell.value != null ? cell.value : '—'}">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </section>
+  <section th:if="${group=='sales'}">
+    <h2>Items</h2>
+    <section class="tablebox">
+      <p th:if="${#lists.isEmpty(data.items)}">No records found</p>
+      <table th:if="${!#lists.isEmpty(data.items)}">
+        <thead>
+          <tr>
+            <th th:each="col : ${data.items[0].keySet()}" th:text="${#strings.replace(col,'_',' ')}">
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${data.items}">
+            <td th:each="cell : ${row}" th:classappend="${cell.key == 'status' ? 'badge-cell' : ''}" th:text="${cell.value != null ? cell.value : '—'}">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <h2>Payments · negative due indicates refund owed</h2>
+    <section class="tablebox">
+      <p th:if="${#lists.isEmpty(data.payments)}">No records found</p>
+      <table th:if="${!#lists.isEmpty(data.payments)}">
+        <thead>
+          <tr>
+            <th th:each="col : ${data.payments[0].keySet()}" th:text="${#strings.replace(col,'_',' ')}">
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="row : ${data.payments}">
+            <td th:each="cell : ${row}" th:classappend="${cell.key == 'status' ? 'badge-cell' : ''}" th:text="${cell.value != null ? cell.value : '—'}">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <button type="button" id="print" th:if="${path=='sales/receipt'}">Print receipt</button>
+    <div th:if="${path=='sales'}">
+      <a th:if="${data.sale_date!=null}" th:href="@{|/sales/${id}/receipt|}">Internal receipt</a>
+      <form method="post" th:action="@{|/sales/${id}/confirm|}" th:if="${data.status=='DRAFT'}" data-confirm="true">
+        <input type="hidden" name="requestId" th:value="${@keys.next()}">
+        <button>Confirm sale</button>
+      </form>
+      <form method="post" th:action="@{|/sales/${id}/cancel|}" th:if="${admin and (data.status=='DRAFT' or (data.status=='COMPLETED' and data.paid==0))}" data-confirm="true">
+        <input type="hidden" name="requestId" th:value="${@keys.next()}">
+        <label>Reason<input name="reason" type="text" required >
+        </label>
+        <button>Cancel sale</button>
+      </form>
+      <form method="post" th:action="@{|/sales/${id}/payments|}" th:if="${data.due>0 or (data.due<0 and admin)}" data-confirm="true">
+        <input type="hidden" name="requestId" th:value="${@keys.next()}">
+        <label>Amount<input name="amount" type="number" required min="0" step="0.01" >
+        </label>
+        <label>Method<select name="method">
+          <option  value="CASH">CASH</option>
+          <option  value="UPI">UPI</option>
+          <option  value="CARD">CARD</option>
+          <option  value="BANK_TRANSFER">BANK TRANSFER</option>
+          <option  value="OTHER">OTHER</option>
+        </select>
+      </label>
+      <input type="hidden" name="kind" th:value="${data.due<0?'REFUND':'RECEIPT'}">
+      <span th:text="${data.due<0?'Refund':'Receipt'}">
+      </span>
+      <button>Record payment</button>
+    </form>
+    <form method="post" th:action="@{|/returns|}" th:if="${data.status=='COMPLETED' or data.status=='PARTIALLY_RETURNED'}">
+      <input type="hidden" name="requestId" th:value="${@keys.next()}">
+      <input type="hidden" name="saleId" th:value="${id}">
+      <label>Return product<select name="saleItemId">
+        <option th:each="item : ${data.items}" th:value="${item.id}" th:text="${item.sku}">
+        </option>
+      </select>
+    </label>
+    <label>Quantity<input name="quantity" type="number" required min="1" step="1" >
+    </label>
+    <label>Condition<select name="condition">
+      <option  value="RESELLABLE">RESELLABLE</option>
+      <option  value="DAMAGED">DAMAGED</option>
+    </select>
+  </label>
+  <label>Reason<input name="reason" type="text" required >
+  </label>
+  <button>Request return</button>
+</form>
+</div>
+</section>
+</section>

@@ -78,7 +78,7 @@ class SalesService {
             Actor.restrict();
             need(c.reason());
             require(action.equals("sales/cancel")&&Set.of("DRAFT","COMPLETED").contains(status)&&
-                db.sql.queryForObject("""
+                db.sql().queryForObject("""
                     select not exists(select from payments where sale_id=?) and
                     not exists(select from product_returns where sale_id=? and return_status<>'REJECTED')
                     """,Boolean.class,id,id),"Paid or returned sale cannot be cancelled");
@@ -89,22 +89,22 @@ class SalesService {
                 var p=stock.product(product,confirm);
                 if(confirm){
                     require(p.get("selling_price").equals(line.get("unit_price")),"Price changed. Review and create a new draft.");
-                    db.sql.update("update sale_items set unit_cost=? where id=?",p.get("manufacturing_cost"),line.get("id"));
+                    db.sql().update("update sale_items set unit_cost=? where id=?",p.get("manufacturing_cost"),line.get("id"));
                 }
                 stock.move(product,confirm?SALE_OUT:SALE_REVERSAL,(int)line.get("quantity"),"SALE",id,c.reason(),actor);
             }
         }
         if(confirm){
-            db.sql.update("update sales set sale_status='COMPLETED',sale_date=clock_timestamp(),sold_by=?,updated_at=now() where id=?",actor,id);
+            db.sql().update("update sales set sale_status='COMPLETED',sale_date=clock_timestamp(),sold_by=?,updated_at=now() where id=?",actor,id);
             refresh(id);
-        }else db.sql.update("update sales set sale_status='CANCELLED',reason=?,cancelled_at=clock_timestamp(),updated_at=now() where id=?",c.reason(),id);
+        }else db.sql().update("update sales set sale_status='CANCELLED',reason=?,cancelled_at=clock_timestamp(),updated_at=now() where id=?",c.reason(),id);
         return id;
     }
     Map<String,Object> balance(long sale){
         return db.one("select * from sale_balances where id=?",sale);
     }
     void refresh(long sale){
-        db.sql.update("""
+        db.sql().update("""
             update sales s set payment_status=case when b.net=0 and b.paid=0 and s.sale_status='RETURNED' then 'REFUNDED'
                 when b.due<=0 then 'PAID' when b.paid=0 then 'PENDING' else 'PARTIALLY_PAID' end,updated_at=now()
             from sale_balances b where b.id=s.id and s.id=?

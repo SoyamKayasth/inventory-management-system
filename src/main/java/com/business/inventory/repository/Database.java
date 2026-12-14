@@ -8,7 +8,8 @@ import org.springframework.http.HttpStatus;
 
 @Repository
 public class Database {
-    public final JdbcTemplate sql;
+    private final JdbcTemplate sql;
+    public JdbcTemplate sql(){return sql;}
     public Database(JdbcTemplate sql){this.sql=sql;}
     public long id(String query,Object... args){return sql.queryForObject(query+" returning id",Long.class,args);}
     public List<Map<String,Object>> rows(String query,Object... args){return sql.queryForList(query,args);}
@@ -20,3 +21,4 @@ public class Database {
         if(!ok)throw new ResponseStatusException(HttpStatus.CONFLICT,reason);
     }
 }
+

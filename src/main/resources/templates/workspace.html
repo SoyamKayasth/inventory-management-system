@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head th:replace="~{fragments/layout :: head}">
+  </head>
+  <body>
+    <aside th:replace="~{fragments/layout :: sidebar}">
+    </aside>
+    <main>
+      <header th:replace="~{fragments/layout :: header}">
+      </header>
+      <div class="title">
+        <h1 th:text="${#strings.capitalize(#strings.replace(path,'/',' '))}">
+        </h1>
+        <a class="primary" href="/products/add" th:if="${path=='products' and id==null and admin}">Add product</a>
+        <a class="primary" href="/production/create" th:if="${path=='production' and id==null}">New batch</a>
+        <a class="primary" href="/sales/create" th:if="${path=='sales' and id==null}">New sale</a>
+        <a class="primary" href="/inventory/adjustments" th:if="${path=='inventory' and id==null and admin}">Adjust stock</a>
+      </div>
+      <div th:replace="~{fragments/layout :: messages}">
+      </div>
+      <div id="problem" role="alert">
+      </div>
+      <th:block th:if="${path=='dashboard' or path=='reports'}">
+        <div th:replace="~{dashboard/overview :: overview}">
+        </div>
+      </th:block>
+      <div th:replace="~{fragments/forms :: forms}">
+      </div>
+      <th:block th:if="${id!=null and !path.endsWith('edit')}">
+        <div th:replace="~{fragments/details :: details}">
+        </div>
+      </th:block>
+      <section th:if="${data['rows']!=null}">
+        <form method="get" class="filters">
+          <label>Search<input name="q" type="search" th:value="${filters['q']}">
+          </label>
+          <div th:if="${group=='production' or group=='inventory' or group=='sales' or group=='returns'}">
+            <label>Status<input name="status" type="text" th:value="${filters['status']}">
+            </label>
+          </div>
+          <div th:if="${group=='products' or group=='inventory'}">
+            <label>Category id<input name="category_id" type="text" th:value="${filters['category_id']}">
+            </label>
+          </div>
+          <div th:if="${group=='production' or path=='inventory/movements'}">
+            <label>Product id<input name="product_id" type="text" th:value="${filters['product_id']}">
+            </label>
+          </div>
+          <div th:if="${group=='products' or group=='categories' or group=='customers'}">
+            <label>Active (true/false)<input name="active" type="text" th:value="${filters['active']}">
+            </label>
+          </div>
+          <div th:if="${group=='expenses'}">
+            <label>Category<input name="category" type="text" th:value="${filters['category']}">
+            </label>
+          </div>
+          <div th:if="${group=='sales' or group=='expenses'}">
+            <label>From<input name="from" type="date" th:value="${filters['from']}">
+            </label>
+          </div>
+          <div th:if="${group=='sales' or group=='expenses'}">
+            <label>To<input name="to" type="date" th:value="${filters['to']}">
+            </label>
+          </div>
+          <button>Filter</button>
+          <a th:href="${uri}">Clear</a>
+        </form>
+        <section class="tablebox">
+          <p th:if="${#lists.isEmpty(data.rows)}">No records found</p>
+          <table th:if="${!#lists.isEmpty(data.rows)}">
+            <thead>
+              <tr>
+                <th th:each="col : ${data.rows[0].keySet()}" th:text="${#strings.replace(col,'_',' ')}">
+                </th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="row : ${data.rows}">
+                <td th:each="cell : ${row}" th:classappend="${cell.key == 'status' ? 'badge-cell' : ''}" th:text="${cell.value != null ? cell.value : '—'}">
+                </td>
+                <td class="actions">
+                  <a th:if="${group=='production' or group=='sales' or path=='inventory'}" th:href="@{|/${group}/${row.id}|}">View</a>
+                  <a th:if="${(admin and (group=='categories' or group=='products')) or group=='customers'}" th:href="@{|/${group}/${row.id}/edit|}">Edit</a>
+                  <a th:if="${group=='customers'}" th:href="@{/sales(customer_id=${row.id})}">Sales</a>
+                  <form method="post" th:action="@{|/expenses/${row.id}/void|}" th:if="${group=='expenses' and row.void_reason==null and admin}" data-confirm="true">
+                    <input type="hidden" name="requestId" th:value="${@keys.next()}">
+                    <label>Reason<input name="reason" type="text" required >
+                    </label>
+                    <button>Void expense</button>
+                  </form>
+                  <a th:if="${group=='returns'}" th:href="@{|/sales/${row.sale_id}|}">Sale</a>
+                  <div th:if="${admin and group=='returns' and row.status=='PENDING'}">
+                    <form method="post" th:action="@{|/returns/${row.id}/approve|}"  data-confirm="true">
+                      <input type="hidden" name="requestId" th:value="${@keys.next()}">
+                      <button>Approve</button>
+                    </form>
+                    <form method="post" th:action="@{|/returns/${row.id}/reject|}"  data-confirm="true">
+                      <input type="hidden" name="requestId" th:value="${@keys.next()}">
+                      <button>Reject</button>
+                    </form>
+                  </div>
+                  <div th:if="${group=='users' and row.role=='EMPLOYEE'}">
+                    <form method="post" th:action="@{|/users/${row.id}/status|}"  data-confirm="true">
+                      <input type="hidden" name="requestId" th:value="${@keys.next()}">
+                      <input type="hidden" name="active" th:value="${!row.active}">
+                      <button>Toggle active</button>
+                    </form>
+                    <form method="post" th:action="@{|/users/${row.id}/reset|}"  data-confirm="true">
+                      <input type="hidden" name="requestId" th:value="${@keys.next()}">
+                      <label>Password<input name="password" type="password" autocomplete="new-password" minlength="12" required>
+                      </label>
+                      <button>Reset</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+      <div th:replace="~{fragments/layout :: pagination}">
+      </div>
+      <footer th:replace="~{fragments/layout :: footer}">
+      </footer>
+    </main>
+    <script src="/webjars/chart.js/4.4.7/dist/chart.umd.js">
+    </script>
+    <script src="/js/app.js">
+    </script>
+  </body>
+</html>

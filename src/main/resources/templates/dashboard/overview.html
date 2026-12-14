@@ -1,0 +1,161 @@
+<section th:fragment="overview">
+  <form class="filters">
+    <label>Period<select name="period">
+      <option th:selected="${(filters['period'] ?: 'month') == 'day'}" value="day">Day</option>
+      <option th:selected="${(filters['period'] ?: 'month') == 'week'}" value="week">Week</option>
+      <option th:selected="${(filters['period'] ?: 'month') == 'month'}" value="month">Month</option>
+      <option th:selected="${(filters['period'] ?: 'month') == 'year'}" value="year">Year</option>
+      <option th:selected="${(filters['period'] ?: 'month') == 'custom'}" value="custom">Custom</option>
+    </select>
+  </label>
+  <label>From<input name="from" type="date" th:value="${filters['from']}">
+  </label>
+  <label>To<input name="to" type="date" th:value="${filters['to']}">
+  </label>
+  <button>Apply period</button>
+</form>
+<p>[[${data.from}]] – [[${data.to}]] · Stock and work in progress are current balances</p>
+<div class="stats hero">
+  <div>Manufactured<strong>[[${data.flow.manufactured}]]</strong>
+</div>
+<div>In production now<strong>[[${data.current.wip}]]</strong>
+</div>
+<div>Available now<strong>[[${data.current.available}]]</strong>
+</div>
+<div>Net sold<strong>[[${data.flow.net_sold}]]</strong>
+</div>
+</div>
+<h2 th:if="${data['current']!=null}">Stock today</h2>
+<dl class="stats" th:if="${data['current']!=null}">
+  <div th:each="entry : ${data.current}">
+    <dt th:text="${#strings.replace(entry.key,'_',' ')}">
+    </dt>
+    <dd th:text="${entry.value}">
+    </dd>
+  </div>
+</dl>
+<h2 th:if="${data['flow']!=null}">Period totals</h2>
+<dl class="stats" th:if="${data['flow']!=null}">
+  <div th:each="entry : ${data.flow}">
+    <dt th:text="${#strings.replace(entry.key,'_',' ')}">
+    </dt>
+    <dd th:text="${entry.value}">
+    </dd>
+  </div>
+</dl>
+<h2 th:if="${data['finance']!=null}">Financial estimates · INR</h2>
+<dl class="stats" th:if="${data['finance']!=null}">
+  <div th:each="entry : ${data.finance}">
+    <dt th:text="${#strings.replace(entry.key,'_',' ')}">
+    </dt>
+    <dd th:text="${entry.value}">
+    </dd>
+  </div>
+</dl>
+<div class="charts">
+  <article>
+    <h2>Manufactured and gross sold</h2>
+    <p th:if="${data.trend.isEmpty()}">No activity in this period</p>
+    <canvas id="trend">
+    </canvas>
+  </article>
+  <article>
+    <h2>Active products by stock</h2>
+    <canvas id="stock">
+    </canvas>
+  </article>
+</div>
+<script th:inline="javascript">const series = [[${data.trend}]], balances = [[${data.current}]];</script>
+<div th:if="${path=='dashboard'}">
+  <h2>Stock alerts</h2>
+  <section class="tablebox">
+    <p th:if="${#lists.isEmpty(data.alerts)}">No records found</p>
+    <table th:if="${!#lists.isEmpty(data.alerts)}">
+      <thead>
+        <tr>
+          <th th:each="col : ${data.alerts[0].keySet()}" th:text="${#strings.replace(col,'_',' ')}">
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${data.alerts}">
+          <td th:each="cell : ${row}" th:classappend="${cell.key == 'status' ? 'badge-cell' : ''}" th:text="${cell.value != null ? cell.value : '—'}">
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <h2>Pending batches</h2>
+  <section class="tablebox">
+    <p th:if="${#lists.isEmpty(data.pending)}">No records found</p>
+    <table th:if="${!#lists.isEmpty(data.pending)}">
+      <thead>
+        <tr>
+          <th th:each="col : ${data.pending[0].keySet()}" th:text="${#strings.replace(col,'_',' ')}">
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${data.pending}">
+          <td th:each="cell : ${row}" th:classappend="${cell.key == 'status' ? 'badge-cell' : ''}" th:text="${cell.value != null ? cell.value : '—'}">
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <h2>Recent sales</h2>
+  <section class="tablebox">
+    <p th:if="${#lists.isEmpty(data.recentSales)}">No records found</p>
+    <table th:if="${!#lists.isEmpty(data.recentSales)}">
+      <thead>
+        <tr>
+          <th th:each="col : ${data.recentSales[0].keySet()}" th:text="${#strings.replace(col,'_',' ')}">
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${data.recentSales}">
+          <td th:each="cell : ${row}" th:classappend="${cell.key == 'status' ? 'badge-cell' : ''}" th:text="${cell.value != null ? cell.value : '—'}">
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <h2>Recent output</h2>
+  <section class="tablebox">
+    <p th:if="${#lists.isEmpty(data.recentOutput)}">No records found</p>
+    <table th:if="${!#lists.isEmpty(data.recentOutput)}">
+      <thead>
+        <tr>
+          <th th:each="col : ${data.recentOutput[0].keySet()}" th:text="${#strings.replace(col,'_',' ')}">
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="row : ${data.recentOutput}">
+          <td th:each="cell : ${row}" th:classappend="${cell.key == 'status' ? 'badge-cell' : ''}" th:text="${cell.value != null ? cell.value : '—'}">
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+<h2>By product</h2>
+<section class="tablebox">
+  <p th:if="${#lists.isEmpty(data.products)}">No records found</p>
+  <table th:if="${!#lists.isEmpty(data.products)}">
+    <thead>
+      <tr>
+        <th th:each="col : ${data.products[0].keySet()}" th:text="${#strings.replace(col,'_',' ')}">
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="row : ${data.products}">
+        <td th:each="cell : ${row}" th:classappend="${cell.key == 'status' ? 'badge-cell' : ''}" th:text="${cell.value != null ? cell.value : '—'}">
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+</section>
